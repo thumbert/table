@@ -51,7 +51,7 @@ class Table extends Object with IterableMixin<Map?> {
     'nullToString': null, // how to treat nulls when printing
   };
 
-  Map<String, dynamic>? _options;
+  Map<String, dynamic> _options = {...defaultOptions};
 
   /// Construct an empty (0 rows) table with columns.
   Table({List<String>? colnames, Map<String, dynamic>? options}) {
@@ -63,21 +63,17 @@ class Table extends Object with IterableMixin<Map?> {
         _data.add(Column([], name));
       }
     }
-    _options = defaultOptions;
     if (options != null) setOptions(options);
   }
 
-  Map<String, dynamic> get options => _options ?? defaultOptions;
+  Map<String, dynamic> get options => _options;
 
   /// Set the table options directly (overwriting the default options.)
   set options(Map<String, dynamic> xs) => _options = Map.from(xs);
 
   /// Modify the current options with the keys available in [xs].
   void setOptions(Map<String, dynamic> xs) {
-    _options ??= defaultOptions;
-    for (var key in xs.keys) {
-      _options![key] = xs[key];
-    }
+    _options.addAll(xs);
   }
 
   /// Generate a table from an iterable of rows.  Each element of the iterable
@@ -100,7 +96,6 @@ class Table extends Object with IterableMixin<Map?> {
   ///
   Table.from(Iterable<Map?> rows,
       {List<String>? colnames, Map<String, dynamic>? options}) {
-    _options = {...defaultOptions};
     if (options != null) setOptions(options);
 
     if (colnames == null) {
@@ -777,20 +772,23 @@ class Table extends Object with IterableMixin<Map?> {
     return const ListToCsvConverter().convert(rows);
   }
 
-  /// Column aligned toString output convenient for printing on screen.
+  /// Print columns right-aligned by default. Set `columnAlignment` by name
+  /// to override the alignment, e.g. `{'columnAlignment': {'state': 'left'}}`.
   @override
   String toString() {
     var out = List.generate(nrow + 1, (i) => List.filled(ncol, ''));
     var res = <String>[];
     var columnSeparation = options['columnSeparation'] as String? ??
         defaultOptions['columnSeparation'] as String;
+    var alignment = options['columnAlignment'] as Map?;
+    var formats = options['format'] as Map?;
     for (var j = 0; j < ncol; j++) {
-      var columnWidth =
-          (options['columnWidth'] as Map?)?[column(j).name] as int?;
-      var columnFormat =
-          options['format'][column(j).name] as String Function(dynamic)?;
-      var aux = column(j)
+      var col = column(j);
+      var columnWidth = (options['columnWidth'] as Map?)?[col.name] as int?;
+      var columnFormat = formats?[col.name] as String Function(dynamic)?;
+      var aux = col
           .paddedOutput(
+              alignLeft: alignment?[col.name] == 'left',
               width: columnWidth,
               format: columnFormat,
               nullToString: options['nullToString'])

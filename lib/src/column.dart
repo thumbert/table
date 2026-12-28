@@ -17,7 +17,10 @@ class Column<E> {
   List<E?> toList() => data;
 
   Iterable<String> paddedOutput(
-      {int? width, String Function(E?)? format, String? nullToString}) {
+      {int? width,
+      String Function(E?)? format,
+      String? nullToString,
+      bool alignLeft = false}) {
     if (E == double && format == null) {
       /// check if it has fewer decimals than the defaultDisplayDigits
       /// calculate the number of zeros, and define a format function.
@@ -47,20 +50,24 @@ class Column<E> {
                 ? nullToString.length
                 : format!(e).length)));
 
-    var out = <String>[name.padLeft(width!)];
+    final columnWidth = width!;
+    String pad(String value) =>
+        alignLeft ? value.padRight(columnWidth) : value.padLeft(columnWidth);
+
+    var out = <String>[pad(name)];
     for (var i = 0; i < data.length; i++) {
       if (data[i] == null && nullToString != null) {
-          out.add(nullToString.padLeft(width));
+        out.add(pad(nullToString));
       } else {
-        out.add(format(data[i]).padLeft(width));
+        out.add(pad(format(data[i])));
       }
     }
     return out;
   }
 
-  /// Column data is aligned right (same as in an R data frame)
-  /// [width] is the width of the colum, if not specified it will be calculated
-  /// from the data.
+  /// Column data is right-aligned by default. Set [alignLeft] to align the
+  /// heading and values on the left. If omitted, [width] is calculated from
+  /// the data.
   ///
   /// [nullToString] controls how to display null values and overrides the
   /// treatment in [format].
@@ -70,9 +77,15 @@ class Column<E> {
   ///
   @override
   String toString(
-      {int? width, String? nullToString, String Function(E?)? format}) {
+      {int? width,
+      String? nullToString,
+      String Function(E?)? format,
+      bool alignLeft = false}) {
     return paddedOutput(
-            width: width, format: format, nullToString: nullToString)
+            width: width,
+            format: format,
+            nullToString: nullToString,
+            alignLeft: alignLeft)
         .join('\n');
   }
 

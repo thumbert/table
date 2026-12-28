@@ -99,6 +99,50 @@ void table_simple() {
       expect(t.toString(), 'code value\n BOS     2\n BOS     4');
     });
 
+    test('left align one column and keep the others right aligned', () {
+      var t = Table.from([
+        {'state': 'Ohio', 'value': 1},
+        {'state': 'Maryland', 'value': 12},
+      ], options: {
+        'columnAlignment': {'state': 'left'},
+      });
+      expect(t.toString(), 'state    value\nOhio         1\nMaryland    12');
+      expect(t.toCsv(), 'state,value\r\nOhio,1\r\nMaryland,12');
+    });
+
+    test('left align formatted values and nulls with a fixed width', () {
+      var t = Table.from([
+        {'x': 3, 'y': 2},
+        {'x': null, 'y': 10},
+      ], options: {
+        'columnAlignment': {'x': 'left', 'y': 'right'},
+        'columnWidth': {'x': 5},
+        'columnSeparation': '|',
+        'format': {'x': (e) => '[$e]'},
+        'nullToString': 'NA',
+      });
+      expect(t.toString(), 'x    | y\n[3]  | 2\nNA   |10');
+    });
+
+    test('column alignment is local to the table', () {
+      var t = Table(options: {
+        'columnAlignment': {'code': 'left'},
+      })
+        ..addColumn(['BOS'], name: 'code');
+      var product = Table.fromCartesianProduct([
+        Column(['BOS'], 'code')
+      ]);
+      product.options['columnAlignment'] = {'code': 'left'};
+      var other = Table()..addColumn(['BOS'], name: 'code');
+      expect(product.toString(), 'code\nBOS ');
+      expect(t.toString(), 'code\nBOS ');
+      expect(other.toString(), 'code\n BOS');
+      other.options = {
+        'columnAlignment': {'code': 'left'},
+      };
+      expect(other.toString(), 'code\nBOS ');
+    });
+
     test('print table, different column types', () {
       var rows = <Map>[
         {'tree': 'Oak', 'age': 2.5, 'diameter': 10.001},

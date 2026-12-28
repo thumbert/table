@@ -11,6 +11,10 @@ void tests() {
       var c = Column(['BWI', 'BOS', 'DC'], 'airport');
       expect(c.toString(), 'airport\n    BWI\n    BOS\n     DC');
     });
+    test('left align a column including its heading', () {
+      var c = Column(['Ohio', 'Maryland'], 'state');
+      expect(c.toString(alignLeft: true), 'state   \nOhio    \nMaryland');
+    });
     test('print column, integer', () {
       var c = Column([1, 2, 100], 'index');
       expect(c.toString(), 'index\n    1\n    2\n  100');
