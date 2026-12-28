@@ -1,6 +1,7 @@
 # Changelog
 
 ## TODO:
+- Allow left alignment by column name in `Table.toString()` (#2).
 
 ## Release on 2026-09-11
 - Fix bug in the toString() method when `options[columnWidth]` does 

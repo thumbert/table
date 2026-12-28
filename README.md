@@ -27,6 +27,25 @@ Note how `null`s are created for missing values.  Also note that the order of th
 columns is dictated by the input rows. 
 
 
+By default, `Table.toString()` right-aligns every column. Use the
+`columnAlignment` option to left-align selected columns by name.
+
+```dart
+var t = Table.from([
+  {'state': 'Ohio', 'value': 1},
+  {'state': 'Maryland', 'value': 12},
+], options: {
+  'columnAlignment': {'state': 'left'},
+});
+print(t);
+```
+
+```text
+state    value
+Ohio         1
+Maryland    12
+```
+
 ## Usage
 Here's an example of using `nest` for aggregation with Cleveland's barley data.  
 To calculate the total yield by year and variety do
