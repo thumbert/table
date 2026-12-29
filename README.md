@@ -27,6 +27,19 @@ Note how `null`s are created for missing values.  Also note that the order of th
 columns is dictated by the input rows. 
 
 
+To total just the months, leave the numeric year column out of the calculation:
+
+```dart
+var months = ['11', '12', '1', '2'];
+tbl.addColumn(tbl.totalColumn(columns: months), name: 'Total');
+tbl.addRow(tbl.totalRow(columns: [...months, 'Total']));
+// The Total column now contains 72, 59 and 131.
+```
+
+Both methods return the totals without changing the table. By default they
+include columns containing only numbers and nulls. Missing values are skipped,
+and a total with no observations is null.
+
 ## Usage
 Here's an example of using `nest` for aggregation with Cleveland's barley data.  
 To calculate the total yield by year and variety do

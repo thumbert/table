@@ -276,6 +276,46 @@ class Table extends Object with IterableMixin<Map?> {
     return Table.from(uRows.toList());
   }
 
+  /// Totals down each numeric column, ready to pass to [addRow].
+  ///
+  /// Omit [columns] to include all columns containing only numbers and nulls.
+  /// Explicitly selected columns must exist and be numeric. Nulls are skipped
+  /// and the total is null when there are no observations.
+  Map<String, num?> totalRow({List<String>? columns}) {
+    return {
+      for (var column in _columnsToTotal(columns))
+        column.name: _sum(column.data)
+    };
+  }
+
+  /// Totals across each row, ready to pass to [addColumn].
+  ///
+  /// Column selection and missing values work as in [totalRow].
+  List<num?> totalColumn({List<String>? columns}) {
+    var selected = _columnsToTotal(columns);
+    return List.generate(nrow, (i) => _sum(selected.map((c) => c[i])));
+  }
+
+  List<Column> _columnsToTotal(List<String>? columns) {
+    bool numeric(Column c) => c.data.every((x) => x == null || x is num);
+
+    if (columns == null) return _data.where(numeric).toList();
+    return columns.toSet().map((name) {
+      if (!colnames.contains(name) || !numeric(this[name])) {
+        throw ArgumentError('Expected a numeric column named $name');
+      }
+      return this[name];
+    }).toList();
+  }
+
+  static num? _sum(Iterable values) {
+    num? total;
+    for (var value in values) {
+      if (value != null) total = (total ?? 0) + (value as num);
+    }
+    return total;
+  }
+
   /// Make a copy of this table.
   ///
   /// If [colnames] is not specified, it copies the existing table.

@@ -414,6 +414,54 @@ void table_simple() {
       expect(t.colnames, ['code', 'Tmin', 'Tmax', 'code_Y']);
     });
 
+    test('total row and column for selected months', () {
+      var t = Table.from([
+        {'year': 2021, '11': 37, '12': 35},
+        {'year': 2022, '1': 28, '2': 31},
+      ]);
+      var months = ['11', '12', '1', '2'];
+      expect(
+          t.totalRow(columns: months), {'11': 37, '12': 35, '1': 28, '2': 31});
+      expect(t.totalColumn(columns: months), [72, 59]);
+      expect(t.nrow, 2);
+      expect(t.ncol, 5);
+
+      t.addColumn(t.totalColumn(columns: months), name: 'Total');
+      t.addRow(t.totalRow(columns: [...months, 'Total']));
+      expect(t['Total'].data, [72, 59, 131]);
+      expect(t.row(2)['year'], isNull);
+    });
+
+    test('totals skip text columns and distinguish missing values from zero',
+        () {
+      var t = Table.from([
+        {'code': 'A', 'x': 1, 'y': -1.0, 'z': null},
+        {'code': 'B', 'y': 2.5},
+        {'code': 'C'},
+      ]);
+      expect(t.totalRow(), {'x': 1, 'y': 1.5, 'z': null});
+      expect(t.totalColumn(), [0.0, 2.5, null]);
+      expect(t.totalColumn(columns: ['x', 'x']), [1, null, null]);
+    });
+
+    test('totals of an empty table', () {
+      var t = Table(colnames: ['x']);
+      expect(t.totalRow(), {'x': null});
+      expect(t.totalColumn(), isEmpty);
+      expect(Table().totalRow(), isEmpty);
+    });
+
+    test('reject missing or non-numeric columns requested for totals', () {
+      var t = Table.from([
+        {'x': 1, 'y': 2},
+        {'x': 'N/A', 'y': 3},
+      ]);
+      expect(t.totalRow(), {'y': 5});
+      expect(t.totalColumn(), [2, 3]);
+      expect(() => t.totalRow(columns: ['x']), throwsArgumentError);
+      expect(() => t.totalColumn(columns: ['z']), throwsArgumentError);
+    });
+
     test('table copy', () {
       var t = Table.from([
         {'year': 2020, 'BOS': 30, 'ATL': 95},
