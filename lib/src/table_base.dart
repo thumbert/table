@@ -180,15 +180,11 @@ class Table extends Object with IterableMixin<Map?> {
     _data.add(Column(x, name));
   }
 
-  /// Add a row of data to this table. The keys of the Map [x] need to be a superset of the
-  /// column names, but the order of the keys does not matter.  No checks are made if the
-  /// types of the new row match the existing data in the table.
+  /// Append a row, using null for columns missing from [x].
   ///
-  /// If the table is empty, all the keys in the Map [x] will be added to the table.
-  ///
+  /// If the table has no columns, the keys of [x] become the column names.
   void addRow(Map x) {
-    if (nrow == 0) {
-      // you add all the Map to the table
+    if (ncol == 0) {
       x.forEach((k, v) {
         _colnames.add(k);
         _data.add(Column([v], k));
@@ -274,6 +270,48 @@ class Table extends Object with IterableMixin<Map?> {
     }
 
     return Table.from(uRows.toList());
+  }
+
+  /// Totals down each numeric column, ready to pass to [addRow].
+  ///
+  /// Omit [columns] to include all columns containing only numbers and nulls.
+  /// Explicitly selected columns must exist and be numeric. Nulls are skipped
+  /// and the total is null when there are no observations.
+  /// Use [copy] before appending totals if the original column lists are
+  /// fixed-length or cannot hold nulls for unselected columns.
+  Map<String, num?> totalRow({List<String>? columns}) {
+    return {
+      for (var column in _columnsToTotal(columns))
+        column.name: _sum(column.data)
+    };
+  }
+
+  /// Totals across each row, ready to pass to [addColumn].
+  ///
+  /// Column selection and missing values work as in [totalRow].
+  List<num?> totalColumn({List<String>? columns}) {
+    var selected = _columnsToTotal(columns);
+    return List.generate(nrow, (i) => _sum(selected.map((c) => c[i])));
+  }
+
+  List<Column> _columnsToTotal(List<String>? columns) {
+    bool numeric(Column c) => c.data.every((x) => x == null || x is num);
+
+    if (columns == null) return _data.where(numeric).toList();
+    return columns.toSet().map((name) {
+      if (!colnames.contains(name) || !numeric(this[name])) {
+        throw ArgumentError('Expected a numeric column named $name');
+      }
+      return this[name];
+    }).toList();
+  }
+
+  static num? _sum(Iterable values) {
+    num? total;
+    for (var value in values) {
+      if (value != null) total = (total ?? 0) + (value as num);
+    }
+    return total;
   }
 
   /// Make a copy of this table.

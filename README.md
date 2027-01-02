@@ -8,7 +8,7 @@ the [D3](https://github.com/d3/d3-collection#nests) nests package.
 Make a table like data structure for easy data manipulation.  Currently, mostly used 
 for pretty printing and the `toCsv()` method. 
 
-Create a table from a json like iterable of rows
+Import `package:table/table_base.dart` to create a table from an iterable of rows.
 ```dart
 var tbl = Table.from([
       {'year': 2021, '11': 37, '12': 35},
@@ -26,6 +26,22 @@ This will create a table with `5` columns
 Note how `null`s are created for missing values.  Also note that the order of the 
 columns is dictated by the input rows. 
 
+
+To total just the months, leave the numeric year column out of the calculation.
+Make a copy so the original table stays unchanged and the columns can grow
+and accept nulls.
+
+```dart
+var months = ['11', '12', '1', '2'];
+var report = tbl.copy();
+report.addColumn(report.totalColumn(columns: months), name: 'Total');
+report.addRow(report.totalRow(columns: [...months, 'Total']));
+// report['Total'].data is [72, 59, 131].
+```
+
+Both methods return the totals without changing the table. By default they
+include columns containing only numbers and nulls. Missing values are skipped,
+and a total with no observations is null.
 
 ## Usage
 Here's an example of using `nest` for aggregation with Cleveland's barley data.  

@@ -1,6 +1,7 @@
 # Changelog
 
 ## TODO:
+- Add `totalRow()` and `totalColumn()` to Table.
 
 ## Release on 2026-09-11
 - Fix bug in the toString() method when `options[columnWidth]` does 
