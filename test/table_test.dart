@@ -451,6 +451,26 @@ void table_simple() {
       expect(Table().totalRow(), isEmpty);
     });
 
+    test('append totals before the first observation', () {
+      var t = Table(colnames: ['year', 'sales']);
+      t.addColumn(t.totalColumn(columns: ['sales']), name: 'Total');
+      t.addRow(t.totalRow(columns: ['sales', 'Total']));
+      expect(t.colnames, ['year', 'sales', 'Total']);
+      expect(t.nrow, 1);
+      expect(t.row(0), {'year': null, 'sales': null, 'Total': null});
+    });
+
+    test('append totals to a copy of fixed-length and typed columns', () {
+      var source = Table()
+        ..addColumn(List<int>.filled(2, 3), name: 'sales')
+        ..addColumn(<String>['A', 'B'], name: 'code');
+      var t = source.copy();
+      t.addRow(t.totalRow());
+      expect(t.row(2), {'sales': 6, 'code': null});
+      expect(source.nrow, 2);
+      expect(source['code'].data, ['A', 'B']);
+    });
+
     test('reject missing or non-numeric columns requested for totals', () {
       var t = Table.from([
         {'x': 1, 'y': 2},
